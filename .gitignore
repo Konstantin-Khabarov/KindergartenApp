@@ -1,5 +1,6 @@
 # Compiled output
 out/
+*.class
 
 # IntelliJ IDEA
 .idea/
