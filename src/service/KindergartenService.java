@@ -114,6 +114,10 @@ public class KindergartenService {
         return group.toString();
     }
 
+    public Group findGroup(String groupNumber) {
+        return repository.findById(groupNumber);
+    }
+
     public List<Group> getAllGroups() {
         return repository.findAll();
     }

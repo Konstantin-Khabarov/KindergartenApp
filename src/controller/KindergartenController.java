@@ -1,6 +1,9 @@
 package controller;
 
+import model.Group;
 import service.KindergartenService;
+
+import java.util.List;
 
 public class KindergartenController {
     private final KindergartenService service;
@@ -58,5 +61,13 @@ public class KindergartenController {
 
     public String showGroup(String groupNumber) {
         return service.getGroupInfo(groupNumber);
+    }
+
+    public List<Group> getGroups() {
+        return service.getAllGroups();
+    }
+
+    public Group getGroup(String number) {
+        return service.findGroup(number);
     }
 }
