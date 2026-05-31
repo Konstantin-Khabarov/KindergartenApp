@@ -3,6 +3,7 @@ package service;
 import model.Child;
 import model.Group;
 import repository.KindergartenRepository;
+
 import java.util.List;
 
 public class KindergartenService {
@@ -18,13 +19,10 @@ public class KindergartenService {
         if (!validator.isValidGroupName(name) || !validator.isValidGroupNumber(number)) {
             return false;
         }
-
-        if (repository.isGroupExists(number)) {
+        if (repository.exists(number)) {
             return false;
         }
-
-        Group group = new Group(name, number);
-        repository.addGroup(group);
+        repository.add(new Group(name, number));
         return true;
     }
 
@@ -32,87 +30,74 @@ public class KindergartenService {
         if (!validator.isValidGroupNumber(groupNumber)) {
             return false;
         }
-        return repository.removeGroup(groupNumber);
+        return repository.remove(groupNumber);
     }
 
     public boolean updateGroup(String groupNumber, String newName, String newNumber) {
-        Group group = repository.findGroup(groupNumber);
+        Group group = repository.findById(groupNumber);
         if (group == null) {
             return false;
         }
-
         if (validator.isValidGroupName(newName)) {
             group.setName(newName);
         }
-
         if (validator.isValidGroupNumber(newNumber) &&
-                (newNumber.equals(groupNumber) || !repository.isGroupExists(newNumber))) {
+                (newNumber.equals(groupNumber) || !repository.exists(newNumber))) {
             group.setNumber(newNumber);
         }
-
+        repository.updateGroup(groupNumber, group);
         return true;
     }
 
-
     public boolean addChildToGroup(String groupNumber, String fullName, String gender, int age) {
-        Group group = repository.findGroup(groupNumber);
-        if (group == null) {
+        if (!repository.exists(groupNumber)) {
             return false;
         }
-
         if (!validator.isValidName(fullName) ||
                 !validator.isValidGender(gender) ||
                 !validator.isValidAge(age)) {
             return false;
         }
-
-        Child child = new Child(fullName, gender, age);
-        group.addChild(child);
+        Child child = new Child(repository.nextChildId(), fullName, gender, age);
+        repository.addChild(groupNumber, child);
         return true;
     }
 
     public boolean removeChildFromGroup(String groupNumber, int childId) {
-        Group group = repository.findGroup(groupNumber);
-        if (group == null) {
+        if (!repository.exists(groupNumber)) {
             return false;
         }
-        return group.removeChild(childId);
+        return repository.removeChild(groupNumber, childId);
     }
 
     public boolean updateChild(String groupNumber, int childId,
                                String newName, String newGender, Integer newAge) {
-        Group group = repository.findGroup(groupNumber);
+        Group group = repository.findById(groupNumber);
         if (group == null) {
             return false;
         }
-
         Child child = group.findChild(childId);
         if (child == null) {
             return false;
         }
-
         if (newName != null && validator.isValidName(newName)) {
             child.setFullName(newName);
         }
-
         if (newGender != null && validator.isValidGender(newGender)) {
             child.setGender(newGender);
         }
-
         if (newAge != null && validator.isValidAge(newAge)) {
             child.setAge(newAge);
         }
-
+        repository.updateChild(groupNumber, child);
         return true;
     }
 
-    // Получение информации
     public String getAllGroupsInfo() {
-        List<Group> groups = repository.getAllGroups();
+        List<Group> groups = repository.findAll();
         if (groups.isEmpty()) {
             return "Нет созданных групп";
         }
-
         StringBuilder sb = new StringBuilder();
         sb.append("=== Список групп ===\n");
         for (Group group : groups) {
@@ -122,7 +107,7 @@ public class KindergartenService {
     }
 
     public String getGroupInfo(String groupNumber) {
-        Group group = repository.findGroup(groupNumber);
+        Group group = repository.findById(groupNumber);
         if (group == null) {
             return "Группа не найдена";
         }
@@ -130,6 +115,6 @@ public class KindergartenService {
     }
 
     public List<Group> getAllGroups() {
-        return repository.getAllGroups();
+        return repository.findAll();
     }
 }
