@@ -1,25 +1,31 @@
 package service;
 
+import service.validator.*;
+
 public class ValidationService {
+    private final Validator<String> nameValidator = new NameValidator();
+    private final Validator<String> genderValidator = new GenderValidator();
+    private final Validator<Integer> ageValidator = new AgeValidator();
+    private final Validator<String> groupNameValidator = new GroupNameValidator();
+    private final Validator<String> groupNumberValidator = new GroupNumberValidator();
 
     public boolean isValidName(String name) {
-        return name != null && !name.trim().isEmpty() && name.matches("[а-яА-ЯёЁ\\s-]+");
+        return nameValidator.validate(name);
     }
 
     public boolean isValidGender(String gender) {
-        return gender != null && (gender.equalsIgnoreCase("М") ||
-                gender.equalsIgnoreCase("Ж"));
+        return genderValidator.validate(gender);
     }
 
     public boolean isValidAge(int age) {
-        return age >= 1 && age <= 8;
-    }
-
-    public boolean isValidGroupNumber(String number) {
-        return number != null && !number.trim().isEmpty();
+        return ageValidator.validate(age);
     }
 
     public boolean isValidGroupName(String name) {
-        return name != null && !name.trim().isEmpty();
+        return groupNameValidator.validate(name);
+    }
+
+    public boolean isValidGroupNumber(String number) {
+        return groupNumberValidator.validate(number);
     }
 }
